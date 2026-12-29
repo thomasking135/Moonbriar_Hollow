@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1c23">
+<title>Moonbriar Hollow | Enchanted Forest Adventure</title>
+<meta name="description" content="Explore a magical voxel forest, defend against its troll guardian, and unlock three lost treasure chests.">
+<link rel="stylesheet" href="../../dist/css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<main id="app">
+  <span id="soundStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true">Select Enable sound or start playing to unlock audio.</span>
+  <div id="stage" aria-label="Interactive 3D enchanted forest"></div>
+  <div class="vignette"></div>
+  <header class="hud" id="hud" aria-label="Adventure HUD" hidden>
+    <div class="hud-left">
+      <div class="hud-vitals" role="group" aria-label="Adventure status">
+        <div class="life-box" id="lifeBox">
+          <span class="tiny" id="lifeLabel">LIVES</span>
+          <div id="hearts" class="hearts" role="img" aria-label="3 of 3 lives remaining"><span class="heart" aria-hidden="true">♥</span><span class="heart" aria-hidden="true">♥</span><span class="heart" aria-hidden="true">♥</span></div>
+        </div>
+        <div class="treasure-box">
+          <span class="tiny treasure-label">Treasures <span id="treasureCount" class="treasure-count" aria-hidden="true">0/3</span></span>
+          <div class="treasures" id="treasures" role="img" aria-label="0 of 3 treasure chests collected"><span class="chest-slot" aria-hidden="true"></span><span class="chest-slot" aria-hidden="true"></span><span class="chest-slot" aria-hidden="true"></span></div>
+        </div>
+      </div>
+      <div class="hud-info">
+        <div id="quest" hidden><span class="quest-dot" aria-hidden="true"></span><span id="questText">Lantern Glade</span></div>
+        <div class="coin" id="coins" role="img" aria-label="0 coins">◉ 0</div>
+      </div>
+      <aside id="enemyHealth" hidden aria-label="Troll guardian health">
+        <div class="enemy-heading"><span>Troll guardian</span><span id="enemyHealthValue">3/3</span></div>
+        <div id="enemyHealthTrack" role="progressbar" aria-label="Troll health" aria-valuemin="0" aria-valuemax="3" aria-valuenow="3"><div id="enemyHealthBar"></div></div>
+        <div id="enemyState">Guarding</div>
+      </aside>
+    </div>
+    <div class="hud-right">
+      <div class="hud-tools" role="group" aria-label="Game controls">
+        <button class="square" id="sound" title="Enable sound" aria-label="Sound" aria-pressed="false" aria-describedby="soundStatus">♪</button>
+        <button type="button" class="square mouse-look" id="mouseLook" aria-pressed="false" title="Capture mouse for first-person look" hidden>Mouse look</button>
+        <button class="square map-toggle" id="mapToggle" title="Show map" aria-label="Hollow map" aria-controls="mapPanel" aria-expanded="false">Map</button>
+        <button class="square pause-control" id="pause" title="Pause game (Esc)" aria-label="Pause game"><span class="pause-symbol" aria-hidden="true"></span><span class="pause-label">Pause</span></button>
+      </div>
+      <aside id="mapPanel" aria-label="Hollow map" hidden><div class="map-title">Hollow map <span>N ↑</span></div><canvas id="map" width="180" height="180" role="img" aria-label="Map of trails, player and discovered treasures"></canvas><div class="map-key"><span>● You</span><span>◆ Chest</span><span style="color:#a2e5b7">◆ Found</span></div></aside>
+    </div>
+  </header>
+  <div class="hud-feedback">
+    <div id="alert" role="status" aria-live="polite" aria-atomic="true"></div>
+    <button type="button" id="prompt" hidden><span id="promptKey" aria-hidden="true">F</span><span id="promptText">Open chest</span></button>
+  </div>
+  <section id="cinematicIntro" aria-label="Moonbriar Hollow cinematic introduction" hidden>
+    <div class="cinema-shade" aria-hidden="true"></div>
+    <div class="cinema-matte cinema-matte-top" aria-hidden="true"></div>
+    <div class="cinema-matte cinema-matte-bottom" aria-hidden="true"></div>
+    <div id="introFade" aria-hidden="true"></div>
+    <div id="introTitle" class="cinema-title" aria-hidden="true">
+      <div class="cinema-emblem" aria-hidden="true"><span></span>☾<span></span></div>
+      <h1>Moonbriar<br><em>Hollow</em></h1>
+    </div>
+    <div class="cinema-actions">
+      <button type="button" id="introSound" aria-label="Sound" aria-pressed="false" aria-describedby="soundStatus">Enable sound</button>
+      <button type="button" id="skipIntro">Skip intro <span aria-hidden="true">»</span></button>
+    </div>
+    <div class="cinema-progress" aria-hidden="true"><div id="introProgress"></div></div>
+  </section>
+  <section id="menu" class="overlay" aria-labelledby="menuTitle">
+    <div class="menu-panel">
+      <div class="menu-emblem" aria-hidden="true"><span></span>☾<span></span></div>
+      <h1 id="menuTitle">Moonbriar<br><em>Hollow</em></h1>
+      <p class="intro">Three lost treasures. One enchanted forest. Will you survive the guardian of the hollow?</p>
+      <nav class="menu-actions" aria-label="Main menu">
+        <button class="menu-action menu-play" id="start"><span class="menu-action-icon" aria-hidden="true">⚔</span><span class="menu-label">Play Game<small>Third-person adventure</small></span><span class="menu-flourish" aria-hidden="true">✦</span></button>
+        <button class="menu-action menu-simulation" id="simulation"><span class="menu-action-icon" aria-hidden="true">◎</span><span class="menu-label">First-Person Simulation<small>Explore through the hero’s eyes</small></span></button>
+        <div class="menu-utility">
+          <button class="menu-action" id="how"><span aria-hidden="true">◇</span> How to Play</button>
+          <button class="menu-action" id="viewCharacter"><span aria-hidden="true">♙</span> View Character</button>
+        </div>
+        <button class="menu-action menu-sound" id="menuSound" aria-pressed="false" aria-label="Sound" aria-describedby="soundStatus"><span aria-hidden="true">♪</span><span id="menuSoundLabel">Enable sound</span><span class="toggle-indicator" aria-hidden="true"><i></i></span></button>
+        <div class="menu-meta"><p id="musicCredit" class="music-credit">Forest soundtrack</p><button type="button" id="menuCameraSettings" class="menu-intro-link">Camera settings</button><button type="button" id="replayIntro" class="menu-intro-link">Watch intro</button></div>
+      </nav>
+    </div>
+  </section>
+  <div id="firstPersonHUD" hidden aria-hidden="true"><div class="fp-reticle"></div></div>
+  <section id="characterViewer" hidden aria-labelledby="characterTitle">
+    <header class="viewer-top"><button type="button" class="viewer-back" id="characterClose">Main menu</button><h2 id="characterTitle" tabindex="-1">The Adventurer</h2><p>Drag to rotate · use the controls to inspect your adventurer</p><a class="viewer-studio" href="./character.html">Open character studio</a></header>
+    <div class="viewer-controls" role="group" aria-label="Inspect character">
+      <button id="rotateLeft" aria-label="Rotate character left">↶</button>
+      <button id="rotateRight" aria-label="Rotate character right">↷</button>
+      <button id="zoomOut" aria-label="Zoom out">−</button>
+      <button id="zoomIn" aria-label="Zoom in">+</button>
+      <button id="resetView" aria-label="Reset character view">Reset</button>
+    </div>
+  </section>
+  <section id="help" class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+    <div class="modal-panel"><div class="eyebrow">FIELD GUIDE</div><h2 id="helpTitle" tabindex="-1">Into the hollow</h2><p>Follow the winding paths and glowing stone waymarkers. Explore the western ruins and cross either bridge to search the northern clearings. Walk into a chest to open it instantly and collect 25 coins. You can also press F or tap Open when close to a chest to use its original opening animation. Hidden side paths appear on your map when you approach them. Face the troll at close range and swing your sword, or evade it. Trees and solid obstacles block your strikes. The guardian notices nearby players, telegraphs club attacks and can be staggered using your sword. Watch its health bar. You have three lives, shown as hearts. A landed club strike removes one. After a hit, return to a safe position about 30 seconds earlier (or the starting point if you have played less than 30 seconds). Your treasure and coins stay collected. A golden ring and the Protected label indicate brief immunity. Losing all three lives ends the adventure and returns you to the main menu.</p>
+      <div class="instruction"><span>Move relative to camera</span><span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> / arrow keys</span></div>
+      <div class="instruction"><span>Look around</span><span>Drag scene / <kbd>Q</kbd> <kbd>E</kbd> · first person: <kbd>I</kbd> <kbd>K</kbd></span>
+      <div class="instruction"><span>First-person mouse look</span><span>Mouse look button · mouse to turn, click to attack · Esc to exit</span></div>
+      <div class="instruction"><span>Recenter / level camera</span><span><kbd>R</kbd></span></div>
+      <div class="instruction"><span>Zoom (third person)</span><span>Mouse wheel</span></div>
+      <div class="instruction"><span>Run</span><span>Hold any arrow key for 2.5 seconds, or hold <kbd>SHIFT</kbd></span></div>
+      <div class="instruction"><span>Sword attack</span><span><kbd>SPACE</kbd></span></div>
+      <div class="instruction"><span>Open chest</span><span>Walk into it; <kbd>F</kbd> or Open also works nearby</span></div>
+      <div class="instruction"><span>Pause</span><span><kbd>ESC</kbd></span></div>
+      <p class="muted">On touchscreens, hold the left joystick to move. With your other thumb, tap Attack while moving, tap Run to toggle running, or walk into a chest to collect it automatically (tap Open nearby if preferred). Drag the scene to look around. Adjust mouse and touch sensitivity in Camera settings from the menu or pause screen. Tap the pause icon at the top right to pause.</p><button class="primary" id="helpClose">Got it</button>
+    </div>
+  </section>
+  <section id="pauseMenu" class="modal" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden><div class="modal-panel"><h2 id="pauseTitle">Adventure paused</h2><button class="primary" id="resume">Resume adventure</button><button class="secondary" id="restart">Restart level</button><button class="secondary" id="pauseSound" aria-label="Sound" aria-pressed="false" aria-describedby="soundStatus">Sound: On</button><button class="secondary" id="pauseCameraSettings">Camera settings</button><button class="secondary" id="quit">Return to main menu</button></div></section>
+  <section id="cameraSettings" class="modal" role="dialog" aria-modal="true" aria-labelledby="cameraSettingsTitle" hidden>
+    <div class="modal-panel camera-settings-panel"><h2 id="cameraSettingsTitle" tabindex="-1">Camera settings</h2>
+      <p>Adjust how quickly you turn in both adventure and first-person simulation. Your choices are saved on this device.</p>
+      <div class="sensitivity"><label for="mouseSensitivity">Mouse sensitivity <output id="mouseSensitivityValue" for="mouseSensitivity">100%</output></label><input id="mouseSensitivity" type="range" min="50" max="200" step="10" value="100"><div class="range-ends"><span>Slower</span><span>Faster</span></div></div>
+      <div class="sensitivity"><label for="touchSensitivity">Touch sensitivity <output id="touchSensitivityValue" for="touchSensitivity">100%</output></label><input id="touchSensitivity" type="range" min="50" max="200" step="10" value="100"><div class="range-ends"><span>Slower</span><span>Faster</span></div></div>
+      <button class="secondary" id="cameraSettingsReset">Reset to defaults</button><button class="primary" id="cameraSettingsClose">Done</button>
+    </div>
+  </section>
+  <div id="victoryBanner" class="victory-banner" role="status" aria-live="polite" hidden><span aria-hidden="true">✦</span> Level One Complete <span aria-hidden="true">✦</span></div>
+  <section id="result" class="modal" role="dialog" aria-modal="true" aria-labelledby="resultTitle" aria-describedby="resultDetail" hidden><div class="modal-panel result-panel"><div class="result-icon" id="resultIcon" aria-hidden="true">✦</div><div class="eyebrow" id="resultTag">THE HOLLOW IS SAFE</div><h2 id="resultTitle" tabindex="-1">Level One Complete</h2><p id="resultDetail"></p><dl id="resultStats" class="result-stats" hidden><div><dt>Treasures</dt><dd id="resultTreasures">3/3</dd></div><div><dt>Coins</dt><dd id="resultCoins">75</dd></div><div><dt>Time</dt><dd id="resultTime">0:00</dd></div></dl><div id="autoReturn" hidden><span id="returnCountdown">Returning to the main menu in 4s</span><div class="return-track" aria-hidden="true"><div id="returnProgress"></div></div></div><button class="primary" id="again">Replay level</button><button class="secondary" id="back">Return to main menu</button></div></section>
+  <div id="controls" role="group" aria-label="Touch adventure controls" hidden>
+    <div class="joystick" id="joystick" role="img" aria-label="Movement joystick, drag in any direction"><span class="joy-axis" aria-hidden="true"></span><div class="joystick-inner" id="stick" aria-hidden="true"></div></div>
+    <div class="actions"><button type="button" id="run" class="action run" aria-label="Toggle running" aria-pressed="false"><span aria-hidden="true">»</span>Run</button><button type="button" id="openChest" class="action interact" aria-label="Open treasure chest (approach a chest)" aria-disabled="true" disabled><span class="action-chest" aria-hidden="true"></span>Open</button><button type="button" id="attack" class="action" aria-label="Sword attack"><span aria-hidden="true">⚔</span>Attack</button></div>
+  </div>
+  <div id="desktopHint" hidden><span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> Move</span><span><kbd>Shift</kbd> / hold arrow 2.5s Run</span><span><kbd>Space</kbd> Attack</span><span>Touch chest / <kbd>F</kbd> Open</span><span id="desktopLookHint">Drag to look</span><span><kbd>Esc</kbd> Pause</span></div>
+  <div id="loading"><span class="loader"></span>Entering the hollow…</div>
+  <div id="error" hidden><h2>Unable to start the forest</h2><p>This game needs WebGL 2. Please use a recent browser with hardware acceleration enabled.</p><button class="primary" onclick="location.reload()">Retry</button></div>
+</main>
+<script>
+document.getElementById('app').dataset.mode='playing';
+document.getElementById('app').dataset.touchLayout='true';
+for(const id of ['hud','controls','quest','enemyHealth','mapPanel','prompt','firstPersonHUD'])document.getElementById(id).hidden=false;
+for(const id of ['menu','loading'])document.getElementById(id).hidden=true;
+document.getElementById('lifeBox').classList.add('protected');
+document.getElementById('lifeLabel').textContent='PROTECTED';
+document.getElementById('questText').textContent='Ancient Shrine';
+document.getElementById('alert').classList.add('show');
+document.getElementById('alert').textContent='The troll has noticed you — ready your sword!';
+document.getElementById('promptText').textContent='Open Western Ruins chest';
+document.getElementById('openChest').disabled=false;document.getElementById('openChest').setAttribute('aria-disabled','false');
+document.getElementById('mapToggle').setAttribute('aria-expanded','true');
+document.getElementById('enemyState').textContent='Attacking — dodge!';
+</script>
+</body></html>

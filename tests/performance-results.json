@@ -1,0 +1,230 @@
+{
+  "baseline": {
+    "desktop": {
+      "viewport": "1200x800",
+      "startupMs": 575.9,
+      "total": 125044,
+      "tiles": 27600,
+      "tileInstances": 2300,
+      "paletteColors": [
+        3695438,
+        3958865,
+        4090196,
+        4287058,
+        4353621,
+        6124376,
+        6387548,
+        6519133,
+        6716255
+      ],
+      "instances": 4621,
+      "batches": 49,
+      "models": 849,
+      "heroParts": {
+        "meshes": 54,
+        "triangles": 1848
+      },
+      "colliders": 627,
+      "views": [
+        {
+          "name": "third",
+          "visibleTriangles": 101862,
+          "draws": 230,
+          "projectionMs": 68.06,
+          "painted": 8526
+        },
+        {
+          "name": "first",
+          "visibleTriangles": 108146,
+          "draws": 434,
+          "projectionMs": 47.2,
+          "painted": 18086
+        },
+        {
+          "name": "forest",
+          "visibleTriangles": 105000,
+          "draws": 329,
+          "projectionMs": 50.21,
+          "painted": 14347
+        },
+        {
+          "name": "far glade",
+          "visibleTriangles": 97470,
+          "draws": 78,
+          "projectionMs": 26.47,
+          "painted": 6055
+        }
+      ]
+    },
+    "mobile": {
+      "viewport": "390x844",
+      "startupMs": 288.8,
+      "total": 125044,
+      "tiles": 27600,
+      "tileInstances": 2300,
+      "paletteColors": [
+        3695438,
+        3958865,
+        4090196,
+        4287058,
+        4353621,
+        6124376,
+        6387548,
+        6519133,
+        6716255
+      ],
+      "instances": 4621,
+      "batches": 49,
+      "models": 849,
+      "heroParts": {
+        "meshes": 54,
+        "triangles": 1848
+      },
+      "colliders": 627,
+      "views": [
+        {
+          "name": "third",
+          "visibleTriangles": 100420,
+          "draws": 165,
+          "projectionMs": 10.74,
+          "painted": 3807
+        },
+        {
+          "name": "first",
+          "visibleTriangles": 100608,
+          "draws": 184,
+          "projectionMs": 15.15,
+          "painted": 6213
+        },
+        {
+          "name": "forest",
+          "visibleTriangles": 102328,
+          "draws": 228,
+          "projectionMs": 14.16,
+          "painted": 6059
+        },
+        {
+          "name": "far glade",
+          "visibleTriangles": 97350,
+          "draws": 75,
+          "projectionMs": 5.07,
+          "painted": 1840
+        }
+      ]
+    }
+  },
+  "optimised": {
+    "desktop": {
+      "viewport": "1200x800",
+      "startupMs": 293.2,
+      "total": 102044,
+      "tiles": 4600,
+      "tileInstances": 2300,
+      "paletteColors": [
+        3695438,
+        3958865,
+        4090196,
+        4287058,
+        4353621,
+        6124376,
+        6387548,
+        6519133,
+        6716255
+      ],
+      "instances": 4795,
+      "batches": 149,
+      "models": 675,
+      "heroParts": {
+        "meshes": 54,
+        "triangles": 1848
+      },
+      "colliders": 627,
+      "views": [
+        {
+          "name": "third",
+          "visibleTriangles": 79550,
+          "draws": 233,
+          "projectionMs": 52.06,
+          "painted": 6658
+        },
+        {
+          "name": "first",
+          "visibleTriangles": 78266,
+          "draws": 361,
+          "projectionMs": 49.05,
+          "painted": 14722
+        },
+        {
+          "name": "forest",
+          "visibleTriangles": 61748,
+          "draws": 267,
+          "projectionMs": 21.08,
+          "painted": 11715
+        },
+        {
+          "name": "far glade",
+          "visibleTriangles": 28552,
+          "draws": 61,
+          "projectionMs": 13.42,
+          "painted": 5099
+        }
+      ]
+    },
+    "mobile": {
+      "viewport": "390x844",
+      "startupMs": 248.4,
+      "total": 102044,
+      "tiles": 4600,
+      "tileInstances": 2300,
+      "paletteColors": [
+        3695438,
+        3958865,
+        4090196,
+        4287058,
+        4353621,
+        6124376,
+        6387548,
+        6519133,
+        6716255
+      ],
+      "instances": 4795,
+      "batches": 149,
+      "models": 675,
+      "heroParts": {
+        "meshes": 54,
+        "triangles": 1848
+      },
+      "colliders": 627,
+      "views": [
+        {
+          "name": "third",
+          "visibleTriangles": 45432,
+          "draws": 159,
+          "projectionMs": 11.08,
+          "painted": 3187
+        },
+        {
+          "name": "first",
+          "visibleTriangles": 48312,
+          "draws": 157,
+          "projectionMs": 12.83,
+          "painted": 4869
+        },
+        {
+          "name": "forest",
+          "visibleTriangles": 44130,
+          "draws": 197,
+          "projectionMs": 15,
+          "painted": 5063
+        },
+        {
+          "name": "far glade",
+          "visibleTriangles": 17844,
+          "draws": 43,
+          "projectionMs": 5.36,
+          "painted": 1564
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import {TreasureEffects,REWARD_EFFECT_DURATION} from '../dist/js/rendering/treasure-effects.js';
+import {rewardSound,latchSound} from '../dist/assets/audio/sfx/reward-sound.js';
+const root=new THREE.Group(),fx=new TreasureEffects(root);
+assert.equal(fx.coins.length,13);assert.equal(fx.sparkles.length,26);assert(!fx.root.visible);
+assert(fx.play());assert(!fx.play(),'a repeated trigger cannot reset a reward');
+const count=fx.root.children.length;fx.update(.18);const first=fx.coins[0].object;assert(first.visible);const y=first.position.y,rotation=first.rotation.x;
+fx.update(.30);assert(first.position.y>y&&first.rotation.x>rotation,'coins individually rise and spin');assert(fx.coins.filter(c=>c.object.visible).length>8);assert(fx.sparkles.some(s=>s.object.visible));assert.equal(fx.root.children.length,count,'the effect pool is reused');
+fx.update(REWARD_EFFECT_DURATION);assert(!fx.active&&!fx.root.visible);assert(fx.coins.every(c=>!c.object.visible));assert(!fx.play());fx.reset();assert(fx.play(),'restart resets the one-shot effect');
+const mobile=new TreasureEffects(new THREE.Group(),{reducedMotion:true});assert(mobile.coins.length<fx.coins.length);assert(mobile.sparkles.length<fx.sparkles.length);mobile.play();mobile.update(REWARD_EFFECT_DURATION);assert(!mobile.active);
+const events=[],param={value:0,setValueAtTime(){},exponentialRampToValueAtTime(){}};
+const ctx={currentTime:1,destination:{},createOscillator(){return{frequency:param,connect(){},start(t){events.push({type:this.type,t})},stop(){}}},createGain(){return{gain:param,connect(){}}}};
+latchSound(ctx);assert.equal(events.length,1);assert.equal(events[0].type,'triangle');
+rewardSound(ctx);assert.equal(events.length,16);assert(events.slice(1).every(e=>e.type==='sine'));assert(events.at(-1).t>events[1].t,'staggered metallic clinks');
+console.log('PASS: distinct gold coin trajectories, spinning and sparkles, finite effect lifetimes, pooled geometry, one-shot trigger/reset, reduced motion and procedural reward sound.');
