@@ -1,0 +1,20 @@
+{
+  "name": "moonbriar-hollow",
+  "version": "1.1.1",
+  "description": "A reconstructed voxel fantasy adventure",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "three": "0.183.2"
+  },
+  "private": true,
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node scripts/run-tests.mjs",
+    "test:paths": "node tests/project-structure.mjs",
+    "build": "node scripts/build.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
